@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A3semble — 테스트 시나리오 3 (α-스코어)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0b1120;--panel:#111a2e;--panel2:#0f172a;--line:#1e2b45;--txt:#e5edff;--mut:#8aa0c6;
+    --algo:#10b981;--rand:#ef4444;--accent:#38bdf8;--warn:#fbbf24;--red:#f87171}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:700;margin-bottom:8px}
+  h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  h1 .grn{color:var(--algo)}
+  .sub{color:var(--mut);margin-top:8px;font-size:15px}
+  section{margin-top:46px}
+  h2{font-size:20px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  h2 .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#04223a;font-size:14px;align-items:center;justify-content:center;font-weight:800}
+  .h2sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px}
+  .kpi .v{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--algo)}
+  .kpi .l{color:var(--mut);font-size:13px;margin-top:4px}
+  @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .dual{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.dual{grid-template-columns:1fr}}
+  .screen{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:440px}
+  .screen .bar{padding:10px 14px;font-size:12px;color:var(--mut);background:var(--panel2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+  .phone-body{padding:16px;flex:1;display:flex;flex-direction:column}
+  .reco{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .reco .em{font-size:30px}.reco .rn{font-size:18px;font-weight:700;margin-top:4px}
+  .reco .urg{display:inline-block;background:rgba(248,113,113,.15);color:var(--red);font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:6px}
+  .reco .sc{font-size:12px;color:var(--accent);margin-top:6px;font-family:ui-monospace,monospace}
+  .ings{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .ings span{font-size:12px;background:#1b2540;border:1px solid var(--line);padding:3px 8px;border-radius:8px}
+  .cookbtn{margin-top:auto;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;color:#04223a;background:var(--algo);cursor:pointer}
+  .cookbtn:disabled{background:#33415c;color:#6b7a96;cursor:default}
+  .fridge-mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .fi{display:flex;justify-content:space-between;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+  .fi.urg{border-color:#7f1d1d;background:rgba(127,29,29,.25)}
+  .fi .d{color:var(--mut)}.fi.urg .d{color:var(--red);font-weight:700}
+  .console{flex:1;background:#060c18;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;padding:12px 14px;overflow:auto;white-space:pre-wrap;max-height:300px}
+  .console .t{color:#4b5e80}.console .ok{color:var(--algo)}.console .pop{color:var(--warn)}
+  .console .flip{color:var(--red);font-weight:700}.console .cmd{color:var(--accent)}
+  .bitset{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+  .bitlabel{font-size:11px;color:var(--mut);margin-bottom:8px}
+  .bits{display:flex;flex-wrap:wrap;gap:7px}
+  .bit{width:46px;text-align:center}
+  .bit .b{font-family:ui-monospace,monospace;font-weight:800;font-size:18px;border-radius:7px;padding:4px 0;border:1px solid var(--line);transition:.25s}
+  .bit .b.on{background:rgba(16,185,129,.16);color:var(--algo);border-color:#14543e}
+  .bit .b.off{background:rgba(248,113,113,.12);color:var(--red);border-color:#7f1d1d}
+  .bit .b.flip{animation:flip .5s ease}
+  @keyframes flip{0%{transform:scale(1)}40%{transform:scale(1.45);background:var(--red);color:#fff}100%{transform:scale(1)}}
+  .bit .nm{font-size:10px;color:var(--mut);margin-top:3px;white-space:nowrap}
+  .ctrl{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .ctrl button{background:#1b2540;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer}
+  .ctrl .step{color:var(--mut);font-size:13px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.charts{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{font-size:15px;margin-bottom:12px;font-weight:700}
+  .note{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.6}
+  code{background:#1b2540;padding:1px 6px;border-radius:6px;font-size:12px}
+  .foot{margin-top:50px;color:#5b6c8c;font-size:12px;border-top:1px solid var(--line);padding-top:18px}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#1b2540;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">A3SEMBLE · 캡스톤 디자인 · 테스트 시나리오 3 · α-SCORE</div>
+  <h1>α-스코어 추천은 식재료 폐기를 <span class="grn" id="hl-pct">–</span> 줄입니다</h1>
+  <div class="sub">1,000개 가상 냉장고를 30일간 시뮬레이션 — 동일 초기 인벤토리에 <b>α-스코어 알고리즘</b> vs <b>무작위 소비</b>를 각각 적용한 공정 비교.
+  좌우 화면으로 앞단(UI)과 뒷단(FIFO·비트셋)의 실시간 동기화를 함께 보여줍니다.</div>
+
+  <section><div class="kpis" id="kpis"></div></section>
+
+  <section>
+    <h2><span class="n">A</span> 화면 이분할(Dual-Screen) — 앞단 ↔ 뒷단 실시간 동기화</h2>
+    <div class="h2sub">왼쪽 <b>[요리 완료]</b> → 오른쪽 백엔드에서 α-스코어 계산, 임박 lot FIFO 차감, 수량 0이 되는 순간 비트셋 1→0 flip.</div>
+    <div class="dual">
+      <div class="screen">
+        <div class="bar"><span><span class="dot" style="background:#34d399"></span>사용자 앱 (프론트엔드)</span><span id="ph-day">Day 0</span></div>
+        <div class="phone-body">
+          <div style="font-size:13px;color:var(--mut);margin-bottom:6px">🔥 α-스코어 1위 추천 (임박 재료 우선)</div>
+          <div class="reco" id="reco"></div>
+          <div style="font-size:13px;color:var(--mut);margin:4px 0 6px">🧊 내 냉장고</div>
+          <div class="fridge-mini" id="fridge"></div>
+          <button class="cookbtn" id="cookbtn">요리 완료 ✓</button>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="bar"><span><span class="dot" style="background:#38bdf8"></span>백엔드 DB · 콘솔</span><span class="pill">α-score + Bitset + FIFO</span></div>
+        <div class="console" id="console"></div>
+        <div class="bitset">
+          <div class="bitlabel">재고 비트셋 (1 = 재고 있음 · 0 = 소진)</div>
+          <div class="bits" id="bits"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl"><button id="resetbtn">⟲ 처음부터</button><span class="step" id="stepinfo"></span></div>
+  </section>
+
+  <section>
+    <h2><span class="n">B</span> 1,000개 데이터셋 시뮬레이션 결과</h2>
+    <div class="h2sub">동일 초기 인벤토리·장보기·요리 기회를 두 전략에 똑같이 부여(deepcopy)하고 행동 정책만 다르게 한 공정 비교.</div>
+    <div class="charts">
+      <div class="card"><h3>① 1인 평균 폐기량 (30일)</h3><canvas id="c1"></canvas></div>
+      <div class="card"><h3>② 일자별 누적 폐기량 추이</h3><canvas id="c2"></canvas></div>
+      <div class="card"><h3>③ 1,000명 폐기량 분포</h3><canvas id="c3"></canvas></div>
+      <div class="card"><h3>④ 카테고리별 폐기량 비교</h3><canvas id="c4"></canvas>
+        <div class="note" id="impact-note"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">C</span> 왜 차이가 날까 — α-스코어의 작동 원리</h2>
+    <div class="charts">
+      <div class="card"><h3>🧮 α-스코어 공식</h3><div class="note"><code>score = Σ risk_factor × quantity ÷ (남은일수² + 1)</code><br>임박(남은일수↓)·위험(risk↑)·다량(quantity↑) 재료를 쓰는 레시피일수록 높은 점수 → 1위 추천. (<code>recipe_service._calc_score</code> 동일 로직)</div></div>
+      <div class="card"><h3>🔢 비트셋 조리가능 판정</h3><div class="note"><code>(user_bitset &amp; recipe_bit) == recipe_bit</code> 으로 보유 재료만으로 만들 수 있는 레시피를 O(1) 필터. (<code>_filter_by_bitset</code>)</div></div>
+      <div class="card"><h3>📦 FIFO 자동 차감</h3><div class="note">같은 재료는 유통기한 오름차순으로 차감(<code>cooking_service</code>). 임박분이 먼저 소진돼 폐기 직전 재료를 구제합니다.</div></div>
+      <div class="card"><h3>🔬 재현 가능</h3><div class="note">seed 고정(<code id="seed">–</code>)으로 동일 결과 재현. <code>python run.py</code> 한 줄. 앱 사용자 평균 <b id="cook-a">–</b>끼 vs 미사용 <b id="cook-r">–</b>끼 조리.</div></div>
+    </div>
+  </section>
+
+  <div class="foot">A3semble 테스트 시나리오 3 (α-스코어) · N=<span id="f-n"></span>명 · <span id="f-days"></span>일 · 레시피 <span id="f-r"></span>종 · 식재료 <span id="f-i"></span>종 · 폐기량 단위 g(단위 통일) ·
+  임팩트 추정치: Our World in Data(2020), Mekonnen &amp; Hoekstra(2011), 한국 평균가(2024–25). 수치는 모델 가정에 따른 추정이며 상대 비교용입니다.</div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const R=DATA.R, RI=DATA.recipeIng, EM=DATA.emoji, H=R.headline;
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+document.getElementById('hl-pct').textContent=H.reduction_pct+'%';
+const moneyPer=R.price.random-R.price.algorithm, co2Per=R.co2.random-R.co2.algorithm;
+const kpis=[
+ {v:H.reduction_pct+'%',l:'폐기량 절감률 (g 기준)'},
+ {v:H.users_improved_pct+'%',l:'폐기 감소 사용자 ('+H.users_improved+'/'+R.config.n_users+'명)'},
+ {v:won(moneyPer)+'원',l:'1인 평균 절약액 (30일)'},
+ {v:won(co2Per)+'kg',l:'1인 CO₂ 절감 (30일)'},
+];
+document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi"><div class="v">${k.v}</div><div class="l">${k.l}</div></div>`).join('');
+document.getElementById('cook-a').textContent=R.cooked.algorithm.mean.toFixed(1);
+document.getElementById('cook-r').textContent=R.cooked.random.mean.toFixed(1);
+document.getElementById('seed').textContent=R.config.seed;
+document.getElementById('f-n').textContent=R.config.n_users;
+document.getElementById('f-days').textContent=R.config.sim_days;
+document.getElementById('f-r').textContent=R.config.n_recipes;
+document.getElementById('f-i').textContent=R.config.n_ingredients;
+
+// dual-screen
+const initial=DATA.initial, steps=DATA.steps;
+const allN=new Set(); initial.forEach(x=>allN.add(x.name)); steps.forEach(s=>s.inv.forEach(x=>allN.add(x.name)));
+const SLOTS=[...allN]; let idx=0; const _flip=new Set();
+const snapAt=i=> i===0?initial:steps[i-1].inv;
+const qmap=s=>{const m={};s.forEach(x=>m[x.name]=x);return m;};
+function renderReco(){
+  const reco=document.getElementById('reco'), btn=document.getElementById('cookbtn');
+  if(idx>=steps.length){reco.innerHTML=`<div class="rn">✅ 시뮬레이션 완료</div><div style="color:var(--mut);font-size:13px;margin-top:6px">추천대로 ${steps.length}끼를 조리해 임박 재료를 소진했습니다.</div>`;btn.disabled=true;btn.textContent='완료';return;}
+  const st=steps[idx], ings=RI[st.recipe]||[], snap=qmap(snapAt(idx));
+  let minD=99; ings.forEach(n=>{if(snap[n]&&snap[n].days_left<minD)minD=snap[n].days_left;});
+  reco.innerHTML=`<div class="em">${EM[ings[0]]||'🍽️'}</div><div class="rn">${st.recipe}</div>
+    <div class="urg">⏰ D-${Math.max(minD,0)} 임박 재료 사용</div>
+    <div class="sc">α-score 1위 · 비트셋 통과</div>
+    <div class="ings">${ings.map(n=>`<span>${EM[n]||''} ${n}</span>`).join('')}</div>`;
+  btn.disabled=false; btn.textContent=`${st.recipe} · 요리 완료 ✓`;
+}
+function renderFridge(){
+  const snap=snapAt(idx);
+  document.getElementById('ph-day').textContent='Day '+(idx<steps.length?steps[idx].day:steps[steps.length-1].day);
+  document.getElementById('fridge').innerHTML=snap.slice(0,8).map(x=>{const u=x.days_left<=3;
+    return `<div class="fi ${u?'urg':''}"><span>${EM[x.name]||''} ${x.name} <span class="d">${x.q}g</span></span><span class="d">D-${Math.max(x.days_left,0)}</span></div>`;}).join('');
+}
+function renderBits(fl){const snap=qmap(snapAt(idx));
+  document.getElementById('bits').innerHTML=SLOTS.map(n=>{const on=!!snap[n];const f=fl&&fl.includes(n);
+    return `<div class="bit"><div class="b ${on?'on':'off'} ${f?'flip':''}">${on?'1':'0'}</div><div class="nm">${n}</div></div>`;}).join('');}
+const cEl=document.getElementById('console');
+const log=h=>{cEl.innerHTML+=h+'\n';cEl.scrollTop=cEl.scrollHeight;};
+function doStep(){
+  if(idx>=steps.length)return;
+  const st=steps[idx], before=qmap(snapAt(idx)), after=qmap(st.inv), ings=RI[st.recipe]||[];
+  log(`<span class="cmd">POST /api/v1/cooking/complete</span> <span class="t">{recipe:"${st.recipe}", day:${st.day}}</span>`);
+  log(`<span class="ok">200 OK</span> <span class="t">α-score 1위 선정 · FIFO 차감 시작…</span>`);
+  const flipped=[];
+  ings.forEach(n=>{const b=before[n]?before[n].q:0, a=after[n]?after[n].q:0; if(b<=0)return;
+    const used=Math.max(b-a,0);
+    if(a<=0){log(`  <span class="pop">FIFO pop</span> ${n} lot(D-${before[n].days_left}) -${used}g`);
+      log(`  <span class="flip">▸ BIT FLIP</span> ${n}: 1 → 0 <span class="t">(잔여 0g, 인스턴스 삭제)</span>`); flipped.push(n); _flip.add(n);}
+    else if(used>0){log(`  <span class="pop">FIFO -</span> ${n} -${used}g <span class="t">→ 잔여 ${a}g</span>`);}});
+  idx++; renderReco(); renderFridge(); renderBits(flipped);
+  document.getElementById('stepinfo').textContent=`조리 ${idx} / ${steps.length} 끼 · 임박 재료 ${_flip.size}종 완전 소진`;
+}
+document.getElementById('cookbtn').addEventListener('click',doStep);
+function reset(){idx=0;cEl.innerHTML='';_flip.clear();
+  log('<span class="t">$ A3semble backend · inventory engine ready</span>');
+  log('<span class="t">초기 냉장고 로드 — '+initial.length+'종</span>');
+  renderReco();renderFridge();renderBits(null);
+  document.getElementById('stepinfo').textContent=`조리 0 / ${steps.length} 끼`;}
+document.getElementById('resetbtn').addEventListener('click',reset); reset();
+
+// charts
+const gridc='#1e2b45'; Chart.defaults.color='#8aa0c6'; Chart.defaults.font.family='inherit';
+const ALGO='#10b981',RAND='#ef4444';
+new Chart(c1,{type:'bar',data:{labels:['무작위 소비','α-스코어'],datasets:[{data:[R.waste_g.random.mean,R.waste_g.algorithm.mean],backgroundColor:[RAND,ALGO],borderRadius:8}]},
+ options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>won(c.parsed.y)+' g'}}},scales:{y:{grid:{color:gridc},title:{display:true,text:'g / 30일'}},x:{grid:{display:false}}}}});
+new Chart(c2,{type:'line',data:{labels:R.daily_cumulative_g.algorithm.map((_,i)=>i+1),datasets:[
+ {label:'무작위 소비',data:R.daily_cumulative_g.random,borderColor:RAND,tension:.25,pointRadius:0,borderWidth:2.5},
+ {label:'α-스코어',data:R.daily_cumulative_g.algorithm,borderColor:ALGO,backgroundColor:'rgba(16,185,129,.12)',fill:true,tension:.25,pointRadius:0,borderWidth:2.5}]},
+ options:{plugins:{legend:{position:'top'}},interaction:{intersect:false,mode:'index'},scales:{y:{grid:{color:gridc},title:{display:true,text:'누적 폐기 g'}},x:{grid:{display:false},title:{display:true,text:'경과 일수'}}}}});
+function hist(a,b){const mn=Math.min(...a),mx=Math.max(...a),w=(mx-mn)/b||1,c=Array(b).fill(0);
+ a.forEach(v=>{let i=Math.floor((v-mn)/w);if(i>=b)i=b-1;if(i<0)i=0;c[i]++;});return{labels:c.map((_,i)=>Math.round(mn+w*i)),counts:c};}
+const hr=hist(R.distribution_g.random,28),ha=hist(R.distribution_g.algorithm,28);
+new Chart(c3,{type:'bar',data:{labels:hr.labels,datasets:[
+ {label:'무작위',data:hr.counts,backgroundColor:'rgba(239,68,68,.55)'},
+ {label:'α-스코어',data:ha.counts,backgroundColor:'rgba(16,185,129,.65)'}]},
+ options:{plugins:{legend:{position:'top'}},scales:{y:{grid:{color:gridc},title:{display:true,text:'사용자 수'}},x:{grid:{display:false},title:{display:true,text:'30일 폐기량(g)'},ticks:{maxTicksLimit:8}}}}});
+const cats=Object.keys(R.by_category.random).sort((a,b)=>R.by_category.random[b]-R.by_category.random[a]);
+new Chart(c4,{type:'bar',data:{labels:cats,datasets:[
+ {label:'무작위',data:cats.map(c=>R.by_category.random[c]),backgroundColor:'rgba(239,68,68,.6)',borderRadius:5},
+ {label:'α-스코어',data:cats.map(c=>R.by_category.algorithm[c]||0),backgroundColor:ALGO,borderRadius:5}]},
+ options:{plugins:{legend:{position:'top'}},scales:{y:{grid:{color:gridc},title:{display:true,text:'1인 평균 폐기 g'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+document.getElementById('impact-note').textContent=`무작위 대비 절약액 ${won(moneyPer)}원/인, CO₂ ${co2Per.toFixed(1)}kg/인, 물 ${won(R.water.random-R.water.algorithm)}L/인 절감.`;
+</script>
+</body>
+</html>
